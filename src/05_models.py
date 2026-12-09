@@ -62,3 +62,33 @@ out = pd.DataFrame(results).T.round(2)
 print("Rows scored:", len(X_val))
 print(out)
 out.to_csv(ROOT / "data" / "model_results.csv")
+
+import matplotlib.pyplot as plt
+
+rf = models["random_forest"]
+pred = rf.predict(X_val)
+
+# 1. Which inputs did the Random Forest use most?
+importance = pd.Series(rf.feature_importances_, index=X.columns)
+print("\nTop 10 important features:")
+print(importance.sort_values(ascending=False).head(10).round(3))
+
+# 2. Which departments cause the most error?
+check = df.loc[is_val, ["Date", "Dept", "Weekly_Sales"]].copy()
+check["pred"] = pred
+check["abs_err"] = (check["Weekly_Sales"] - check["pred"]).abs()
+by_dept = check.groupby("Dept")["abs_err"].sum().sort_values(ascending=False)
+print("\nShare of total error, top 10 departments:")
+print((by_dept.head(10) / by_dept.sum()).round(3))
+
+# 3. Actual vs predicted total sales over the 12 validation weeks
+weekly = check.groupby("Date")[["Weekly_Sales", "pred"]].sum()
+weekly.columns = ["Actual", "Predicted"]
+weekly.plot(figsize=(10, 4), marker="o")
+plt.title("Actual vs predicted weekly sales (Random Forest, validation weeks)")
+plt.ylabel("Total sales ($)")
+plt.tight_layout()
+(ROOT / "images").mkdir(exist_ok=True)
+plt.savefig(ROOT / "images" / "09_actual_vs_predicted.png", dpi=120)
+plt.close()
+print("\nChart saved to images/09_actual_vs_predicted.png")
