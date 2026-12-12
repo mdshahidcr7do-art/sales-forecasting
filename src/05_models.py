@@ -74,7 +74,7 @@ print("\nTop 10 important features:")
 print(importance.sort_values(ascending=False).head(10).round(3))
 
 # 2. Which departments cause the most error?
-check = df.loc[is_val, ["Date", "Dept", "Weekly_Sales"]].copy()
+check = df.loc[is_val, ["Date", "Store", "Dept", "Weekly_Sales", "last_year"]].copy()
 check["pred"] = pred
 check["abs_err"] = (check["Weekly_Sales"] - check["pred"]).abs()
 by_dept = check.groupby("Dept")["abs_err"].sum().sort_values(ascending=False)
@@ -92,3 +92,8 @@ plt.tight_layout()
 plt.savefig(ROOT / "images" / "09_actual_vs_predicted.png", dpi=120)
 plt.close()
 print("\nChart saved to images/09_actual_vs_predicted.png")
+
+(ROOT / "app").mkdir(exist_ok=True)
+check[["Date", "Store", "Dept", "Weekly_Sales", "pred", "last_year"]].to_csv(
+    ROOT / "app" / "predictions.csv", index=False)
+print("Saved app/predictions.csv")
